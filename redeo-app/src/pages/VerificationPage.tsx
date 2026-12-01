@@ -389,7 +389,7 @@ import { Car } from '@/components/icons/CarIcon';
               className="bg-green-500/10 border border-green-500/20 rounded-xl p-4 mb-6 flex items-center gap-3">
               <CheckCircle className="w-6 h-6 text-green-500 shrink-0" />
               <div>
-                <p className="text-sm font-semibold text-green-400">{lang === 'ar' ? 'الحساب موثق' : 'Account Verified'}</p>
+                <p className="text-sm font-semibold text-green-400">{lang === 'ar' ? 'الحساب موثق' : lang === 'fr' ? 'Compte vérifié' : 'Account Verified'}</p>
                 <p className="text-xs text-[#A0A0A0]">{lang === 'ar' ? 'تمت موافقة الإدارة على وثائقك' : 'Your documents were approved by admin'}</p>
               </div>
             </motion.div>

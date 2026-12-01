@@ -318,7 +318,7 @@ export function ProfilePage() {
     if (status === 'verified' || status === 'approved' || profileVerified) {
       return (
         <span className="flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 font-medium">
-          <Shield className="w-3 h-3" /> Verified
+          <Shield className="w-3 h-3" /> {t('profile.verified')}
         </span>
       );
     }

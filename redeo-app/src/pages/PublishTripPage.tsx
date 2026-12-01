@@ -400,7 +400,7 @@ export function PublishTripPage() {
           {/* Verified Badge */}
           <div className="ml-auto">
             <span className="flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-green-500/10 text-green-400 font-medium">
-              <ShieldCheck className="w-3 h-3" /> Verified
+              <ShieldCheck className="w-3 h-3" /> {t('profile.verified')}
             </span>
           </div>
         </div>

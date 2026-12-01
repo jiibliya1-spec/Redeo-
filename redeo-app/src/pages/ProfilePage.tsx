@@ -19,6 +19,7 @@ import { Car } from '@/components/icons/CarIcon';
 
 
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/supabase';
+import { WALLET_ENABLED } from '@/lib/features';
 export function ProfilePage() {
   const navigate = useNavigate();
   const { user, signOut, setUser } = useStore();
@@ -317,7 +318,7 @@ export function ProfilePage() {
     if (status === 'verified' || status === 'approved' || profileVerified) {
       return (
         <span className="flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 font-medium">
-          <Shield className="w-3 h-3" /> Verified
+          <Shield className="w-3 h-3" /> {t('profile.verified')}
         </span>
       );
     }
@@ -360,7 +361,7 @@ export function ProfilePage() {
     { icon: Car, label: t('ui.all_trips_50cd'), desc: t('ui.manage_trips_aee7'), action: () => navigate('/admin/trips') },
   ] : [
     { icon: Shield, label: t('verify.title'), desc: t('verify.subtitle'), action: () => navigate('/verification') },
-    ...(profileRole === 'driver' ? [{ icon: Wallet, label: `${t('wallet.profile_balance')}: ${(walletBal ?? 0).toFixed(2)} MAD`, desc: t('wallet.profile_desc'), action: () => navigate('/wallet') }] : []),
+    ...(WALLET_ENABLED && profileRole === 'driver' ? [{ icon: Wallet, label: `${t('wallet.profile_balance')}: ${(walletBal ?? 0).toFixed(2)} MAD`, desc: t('wallet.profile_desc'), action: () => navigate('/wallet') }] : []),
     { icon: Car, label: t('passenger.title'), desc: t('profile.rides_desc'), action: () => navigate('/dashboard') },
     { icon: Star, label: t('profile.my_reviews'), desc: t('reviews.desc'), action: () => navigate('/reviews') },
     { icon: Settings, label: t('nav.settings'), desc: t('ui.account_preferences_e8f6'), action: () => navigate('/settings') },

@@ -1,7 +1,9 @@
 import { supabase } from '@/lib/supabase';
+import { WALLET_ENABLED } from '@/lib/features';
 
 /** Returns whether the driver is blocked from publishing because of the wallet rule. */
 export async function walletBlocksPublishing(userId: string): Promise<{ blocked: boolean; min: number; balance: number }> {
+  if (!WALLET_ENABLED) return { blocked: false, min: 0, balance: 0 };
   try {
     const [{ data: st }, { data: w }] = await Promise.all([
       supabase.from('platform_settings').select('value').eq('key', 'commission').maybeSingle(),

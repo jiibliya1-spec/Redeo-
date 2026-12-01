@@ -4,6 +4,17 @@ import { persist } from 'zustand/middleware';
 import type { User, Trip, Booking, SearchFilters } from '@/types';
 import { supabase } from '@/lib/supabase';
 
+/** First-visit language: follow the device (fr/en), otherwise Arabic (Morocco default).
+ *  A language the user has already chosen is restored from persisted storage and wins. */
+function detectInitialLanguage(): 'en' | 'fr' | 'ar' {
+  try {
+    const l = (navigator.language || '').toLowerCase();
+    if (l.startsWith('fr')) return 'fr';
+    if (l.startsWith('en')) return 'en';
+  } catch { /* ignore */ }
+  return 'ar';
+}
+
 
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/supabase';
 export type AppMode = 'passenger' | 'driver';
@@ -107,7 +118,7 @@ export const useStore = create<AppState>()(
       mode: 'passenger',
       selectedTrip: null,
       searchFilters: { from: '', to: '', date: '', passengers: 1 },
-      language: 'en',
+      language: detectInitialLanguage(),
       theme: 'dark',
       bookings: [],
       unreadCount: 0,

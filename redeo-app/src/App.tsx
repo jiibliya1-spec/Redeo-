@@ -84,6 +84,7 @@ import { NotificationListener } from '@/components/NotificationListener';
 import { loadAdminSettings } from '@/lib/adminSettings';
 import { ShareBroadcaster } from '@/components/ShareBroadcaster';
 import { Wrench } from 'lucide-react';
+import { WALLET_ENABLED } from '@/lib/features';
 import { Toaster } from '@/components/ui/sonner';
 import { Spinner } from '@/components/ui/spinner';
 
@@ -303,7 +304,7 @@ function AppContent() {
           <Route path="/dashboard" element={<DashboardRouter />} />
           <Route path="/driver" element={isAdmin ? <Navigate to="/admin" replace /> : (isAuthenticated && (mode === 'driver' || user?.role === 'admin') ? <DriverDashboard /> : <Navigate to="/dashboard" />)} />
           <Route path="/publish-trip" element={isAdmin ? <Navigate to="/admin" replace /> : (isAuthenticated ? (mode === 'driver' ? <PublishTripPage /> : <Navigate to="/dashboard" />) : <Navigate to="/login" />)} />
-          <Route path="/wallet" element={isAdmin ? <Navigate to="/admin" replace /> : (isAuthenticated && (mode === 'driver' || user?.role === 'admin') ? <WalletPage /> : <Navigate to="/dashboard" />)} />
+          <Route path="/wallet" element={isAdmin ? <Navigate to="/admin" replace /> : (WALLET_ENABLED && isAuthenticated && (mode === 'driver' || user?.role === 'admin') ? <WalletPage /> : <Navigate to="/dashboard" />)} />
           <Route path="/reviews" element={isAdmin ? <Navigate to="/admin" replace /> : (isAuthenticated ? <MyReviewsPage /> : <Navigate to="/login" />)} />
           <Route path="/profile" element={isAuthenticated ? <ProfilePage /> : <Navigate to="/login" />} />
           <Route path="/verification" element={isAdmin ? <Navigate to="/admin" replace /> : (isAuthenticated ? <VerificationPage /> : <Navigate to="/login" />)} />

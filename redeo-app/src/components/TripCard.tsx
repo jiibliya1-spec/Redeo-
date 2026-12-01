@@ -62,7 +62,7 @@ export function TripCard({ trip, index = 0 }: TripCardProps) {
         <div className="flex items-center gap-2 mb-3">
           {driver?.is_verified && (
             <span className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 font-medium">
-              <ShieldCheck className="w-3 h-3" /> Verified
+              <ShieldCheck className="w-3 h-3" /> {t('profile.verified')}
             </span>
           )}
           {!isFullyBooked && (trip.available_seats || 0) <= 2 && (

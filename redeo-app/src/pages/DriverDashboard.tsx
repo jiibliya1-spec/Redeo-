@@ -782,7 +782,7 @@ export function DriverDashboard() {
                     if (!isVerified) { setShowVerifyAlert(true); return; }
                     setShowPublish(true);
                   }} variant="outline" className="mt-4 border-[#FF6B00]/30 text-[#FF6B00] rounded-xl">
-                    {t('driver.publish_first')}
+                    {trips.length > 0 ? t('driver.publish') : t('driver.publish_first')}
                   </Button>
                 </div>
               ) : (

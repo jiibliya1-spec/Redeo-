@@ -6,7 +6,7 @@ import { Crosshair, Gauge, Loader2, MapPinOff, Navigation, Radio } from 'lucide-
 import { useI18n } from '@/lib/i18n';
 import { useCity } from '@/lib/cities';
 import { cityCoords } from '@/lib/cityCoords';
-import { fetchShare, type PublicShare } from '@/lib/tripShare';
+import { fetchDriverLive, fetchShare, type PublicShare } from '@/lib/tripShare';
 
 const POLL_MS = 5000;
 
@@ -29,7 +29,7 @@ function haversineKm(a: [number, number], b: [number, number]) {
 const fmtDur = (sec: number) => { const m = Math.round(sec / 60); return m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
 
 export function TrackPage() {
-  const { token = '' } = useParams();
+  const { token = '', tripId = '' } = useParams();
   const { t, dir } = useI18n();
   const city = useCity();
   const [data, setData] = useState<PublicShare | null>(null);
@@ -56,7 +56,7 @@ export function TrackPage() {
   useEffect(() => {
     let alive = true;
     const load = async () => {
-      const d = await fetchShare(token);
+      const d = tripId ? await fetchDriverLive(tripId) : await fetchShare(token);
       if (!alive) return;
       if (!d) return; // network hiccup: keep what we have and retry
       setData(d); setLoaded(true); setFetchedAt(Date.now());
@@ -65,7 +65,7 @@ export function TrackPage() {
     const id = window.setInterval(load, POLL_MS);
     const clock = window.setInterval(() => tick((n) => n + 1), 1000);
     return () => { alive = false; clearInterval(id); clearInterval(clock); };
-  }, [token]);
+  }, [token, tripId]);
 
   // map setup once the page has something to show
   const showMap = data && (data.status === 'live' || data.status === 'waiting');

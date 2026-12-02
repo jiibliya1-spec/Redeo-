@@ -83,6 +83,7 @@ const LegalPage = lazy(() => import('@/pages/LegalPage'));
 import { NotificationListener } from '@/components/NotificationListener';
 import { loadAdminSettings } from '@/lib/adminSettings';
 import { ShareBroadcaster } from '@/components/ShareBroadcaster';
+import { DriverRidePrompt } from '@/components/DriverRidePrompt';
 import { Wrench } from 'lucide-react';
 import { WALLET_ENABLED } from '@/lib/features';
 import { Toaster } from '@/components/ui/sonner';
@@ -169,7 +170,7 @@ function AppContent() {
   });
   const navigate = useNavigate();
   const { pathname: curPath } = useLocation();
-  const isTrack = curPath.startsWith('/track/');
+  const isTrack = curPath.startsWith('/track/') || curPath.startsWith('/ride/');
   const language = useStore((s) => s.language);
 
   // Apply the chosen language to the whole document (text direction + lang attribute)
@@ -290,6 +291,7 @@ function AppContent() {
           {/* Admin routes - NO navbar, NO bottomnav */}
           <Route path="/admin/*" element={<AdminRoutes />} />
           <Route path="/track/:token" element={<TrackPage />} />
+          <Route path="/ride/:tripId" element={<TrackPage />} />
 
           {/* Normal user routes */}
           <Route path="/" element={isAdmin ? <Navigate to="/admin" replace /> : (isAuthenticated ? <AppHome /> : <LandingPage />)} />
@@ -335,6 +337,7 @@ function AppContent() {
       {!isAdmin && !isTrack && <BottomNav />}
 
       {!isAdmin && !isTrack && <ShareBroadcaster />}
+      {!isAdmin && !isTrack && <DriverRidePrompt />}
       {!isAdmin && !isTrack && curPath !== '/reset-password' && <AddToHomeScreen />}
       <NotificationListener />
       <Toaster

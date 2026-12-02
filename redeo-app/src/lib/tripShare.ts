@@ -74,3 +74,10 @@ export async function fetchShare(token: string): Promise<PublicShare | null> {
   if (error || !data) return null;
   return data as PublicShare;
 }
+
+/** Passenger (or driver) view of the driver's live position for one trip; the database checks the caller's booking. */
+export async function fetchDriverLive(tripId: string): Promise<PublicShare | null> {
+  const { data, error } = await supabase.rpc('get_driver_live', { p_trip_id: tripId });
+  if (error || !data) return null;
+  return data as PublicShare;
+}

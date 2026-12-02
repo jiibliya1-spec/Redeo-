@@ -16,7 +16,7 @@ import { ShareTripSheet } from '@/components/ShareTripSheet';
 import { useShare } from '@/lib/tripShare';
 import {
   ArrowLeft, Loader2, Calendar, Clock, Users,
-  CheckCircle, XCircle, Clock3, Inbox, Banknote, Star, MapPinned,
+  CheckCircle, XCircle, Clock3, Inbox, Banknote, Star, MapPinned, Navigation,
 } from 'lucide-react';
 
 interface BookingItem {
@@ -296,6 +296,14 @@ export function MyTripsPage() {
                         className={`flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg font-medium transition-colors ${activeShareTrip === b.trip_id ? 'text-green-400 bg-green-500/10' : 'text-[#FF6B00] bg-[#FF6B00]/10 hover:bg-[#FF6B00]/20'}`}
                       >
                         <MapPinned className="w-3 h-3" />{activeShareTrip === b.trip_id ? t('share.live') : t('share.btn')}
+                      </button>
+                    )}
+                    {b.status === 'confirmed' && b.trip?.departure_date && canShare(b.trip.departure_date) && (
+                      <button
+                        onClick={(e) => { e.stopPropagation(); navigate(`/ride/${b.trip_id}`); }}
+                        className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg font-medium text-white bg-gradient-to-r from-[#FF6B00] to-[#FF8533]"
+                      >
+                        <Navigation className="w-3 h-3" />{t('ride.view')}
                       </button>
                     )}
                     {b.status === 'confirmed' && b.trip?.departure_date && b.trip.departure_date <= new Date().toISOString().split('T')[0] && (b.trip.driver_id || (b as any).driver_id) && (

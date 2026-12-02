@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import type { Review } from '@/types';
+import { submitAppRating } from '@/lib/appRatings';
 import { ArrowLeft, Star, Users, MessageSquare, Moon, Lock, MapPin, Wallet, CreditCard, RefreshCcw, ThumbsUp, HelpCircle, FileText, Shield, LogOut, Trash2, ChevronRight, Loader2, Bell, Mail, Phone, Check, ToggleLeft, ToggleRight, Send, Heart, MessageCircle, CheckCircle2 } from 'lucide-react';
 import { Car } from '@/components/icons/CarIcon';
 
@@ -364,11 +365,11 @@ export function SettingsPage() {
   };
 
   /* ─── Rate App ─── */
-  const handleRateApp = () => {
+  const handleRateApp = async () => {
     if (userRating === 0) { toast.error(t('ui.please_select_a_39b3')); return; }
-    const ratings = JSON.parse(localStorage.getItem('wansniauto_app_ratings') || '[]');
-    ratings.push({ user_id: user?.id, rating: userRating, comment: ratingComment, date: new Date().toISOString() });
-    localStorage.setItem('wansniauto_app_ratings', JSON.stringify(ratings));
+    if (!user?.id) return;
+    const ok = await submitAppRating(user.id, userRating, ratingComment);
+    if (!ok) { toast.error(t('settings.rating_error')); return; }
     toast.success(t('settings.thanks_rating', { n: userRating }));
     setUserRating(0);
     setRatingComment('');

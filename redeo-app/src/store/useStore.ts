@@ -45,8 +45,8 @@ interface AppState {
 
   initAuth: () => Promise<void>;
   refreshProfile: () => Promise<void>;
-  signUp: (email: string, password: string, name: string, phone: string, role: string) => Promise<{ success: boolean; error?: string; needsConfirmation?: boolean }>;
-  signIn: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  signUp: (email: string, password: string, name: string, phone: string, role: string, captchaToken?: string) => Promise<{ success: boolean; error?: string; needsConfirmation?: boolean }>;
+  signIn: (email: string, password: string, captchaToken?: string) => Promise<{ success: boolean; error?: string }>;
   signOut: () => Promise<void>;
 }
 
@@ -191,7 +191,7 @@ export const useStore = create<AppState>()(
         }
       },
 
-      signUp: async (email, password, name, phone, role) => {
+      signUp: async (email, password, name, phone, role, captchaToken) => {
         if (role === 'admin') {
           return { success: false, error: 'Admin registration is not allowed' };
         }
@@ -202,6 +202,7 @@ export const useStore = create<AppState>()(
               data: { name, phone, role },
               // Supabase will redirect here after email confirmation
               emailRedirectTo: window.location.origin + '/dashboard',
+              ...(captchaToken ? { captchaToken } : {}),
             },
           });
           if (authError) return { success: false, error: authError.message };
@@ -228,9 +229,9 @@ export const useStore = create<AppState>()(
         }
       },
 
-      signIn: async (email, password) => {
+      signIn: async (email, password, captchaToken) => {
         try {
-          const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+          const { data, error } = await supabase.auth.signInWithPassword({ email, password, ...(captchaToken ? { options: { captchaToken } } : {}) });
           if (error) return { success: false, error: error.message };
           const freshProfile = await fetchProfile(data.user.id, data.session?.access_token);
           const user = buildUser(data.user, freshProfile);

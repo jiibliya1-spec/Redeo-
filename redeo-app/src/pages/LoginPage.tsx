@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Turnstile, turnstileEnabled } from '@/components/Turnstile';
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -20,9 +21,12 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const [captchaReset, setCaptchaReset] = useState(0);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (turnstileEnabled && !captcha) { toast.error(t('auth.captcha_wait')); return; }
     setIsLoading(true);
 
     // Clear ALL cached profile data before login
@@ -31,7 +35,7 @@ export function LoginPage() {
       localStorage.removeItem('wansniauto-storage');
     } catch { /* silent */ }
 
-    const result = await signIn(email, password);
+    const result = await signIn(email, password, captcha || undefined);
 
     if (result.success) {
       toast.success(t('ui.welcome_back_9bee'));
@@ -43,6 +47,7 @@ export function LoginPage() {
       }
     } else {
       toast.error(t(authErrorKey(result.error)));
+      setCaptchaReset(n => n + 1);
     }
 
     setIsLoading(false);
@@ -77,6 +82,7 @@ export function LoginPage() {
               <Link to="/forgot-password" className="text-sm text-[#FF6B00] hover:underline">{t('auth.forgot_password')}</Link>
             </div>
           </div>
+          <Turnstile onToken={setCaptcha} resetKey={captchaReset} />
           <Button type="submit" disabled={isLoading} className="w-full bg-[#FF6B00] text-white hover:bg-[#E56000] rounded-xl h-12 text-base font-semibold disabled:opacity-50">
             {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : t('auth.login_btn')}
           </Button>

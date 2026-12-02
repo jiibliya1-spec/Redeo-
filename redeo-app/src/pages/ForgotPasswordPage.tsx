@@ -10,20 +10,24 @@ import { Logo } from '@/components/Logo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Turnstile, turnstileEnabled } from '@/components/Turnstile';
 
 export function ForgotPasswordPage() {
   const { t } = useI18n();
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  const [captcha, setCaptcha] = useState<string | null>(null);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const clean = email.trim();
     if (!clean) return;
+    if (turnstileEnabled && !captcha) { toast.error(t('auth.captcha_wait')); return; }
     setLoading(true);
     const { error } = await supabase.auth.resetPasswordForEmail(clean, {
       redirectTo: `${window.location.origin}/reset-password`,
+      ...(captcha ? { captchaToken: captcha } : {}),
     });
     setLoading(false);
     // Unknown emails get the same screen (no account enumeration); only real failures show an error.
@@ -58,6 +62,7 @@ export function ForgotPasswordPage() {
               <Label className="text-sm text-[#A0A0A0] mb-2 block">{t('auth.email')}</Label>
               <Input type="email" name="email" autoComplete="email" inputMode="email" autoCapitalize="none" autoCorrect="off" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@email.ma" className="bg-[#1B1F27] border-white/10 text-white placeholder:text-[#A0A0A0]/40 h-12 rounded-xl" required />
             </div>
+            <Turnstile onToken={setCaptcha} />
             <Button type="submit" disabled={loading} className="w-full bg-[#FF6B00] text-white hover:bg-[#E56000] rounded-xl h-12 text-base font-semibold disabled:opacity-50">
               {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : t('fp.send')}
             </Button>

@@ -13,10 +13,11 @@ import { toast } from 'sonner';
 import { Eye, EyeOff, Loader2, Mail, RefreshCw, CheckCircle2, Users } from 'lucide-react';
 import { Car } from '@/components/icons/CarIcon';
 import { supabase } from '@/lib/supabase';
+import { Turnstile, turnstileEnabled } from '@/components/Turnstile';
 
 export function RegisterPage() {
   const navigate = useNavigate();
-  const { signUp } = useStore();
+  const { signUp, signIn } = useStore();
   const { t } = useI18n();
   const [step, setStep] = useState(1);
   const [role, setRole] = useState<'passenger' | 'driver'>('passenger');
@@ -28,6 +29,10 @@ export function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [resending, setResending] = useState(false);
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const [captchaReset, setCaptchaReset] = useState(0);
+  const [code, setCode] = useState('');
+  const [verifying, setVerifying] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,8 +55,9 @@ export function RegisterPage() {
       return;
     }
 
+    if (turnstileEnabled && !captcha) { toast.error(t('auth.captcha_wait')); return; }
     setIsLoading(true);
-    const result = await signUp(email, password, name, phone, role);
+    const result = await signUp(email, password, name, phone, role, captcha || undefined);
 
     if (result.success) {
       if (result.needsConfirmation) {
@@ -67,9 +73,35 @@ export function RegisterPage() {
       }
     } else {
       toast.error(t(authErrorKey(result.error)));
+      setCaptchaReset(n => n + 1);
     }
 
     setIsLoading(false);
+  };
+
+  const finishAfterLogin = () => {
+    toast.success(t('ui.account_created_welcome_a49a'));
+    const back = takeReturnTo();
+    if (back && role !== 'driver') navigate(back);
+    else if (role === 'driver') navigate('/driver');
+    else navigate('/dashboard');
+  };
+
+  const handleVerifyCode = async () => {
+    const token = code.replace(/\D/g, '');
+    if (token.length < 6) { toast.error(t('reg.code_invalid')); return; }
+    setVerifying(true);
+    const { error } = await supabase.auth.verifyOtp({ email, token, type: 'signup' });
+    if (error) {
+      setVerifying(false);
+      toast.error(t('reg.code_invalid'));
+      return;
+    }
+    // Email is confirmed: sign in with the credentials just entered so the app loads the profile.
+    const res = await signIn(email, password);
+    setVerifying(false);
+    if (res.success) finishAfterLogin();
+    else { toast.success(t('reg.code_ok_login')); navigate('/login'); }
   };
 
   const handleResend = async () => {
@@ -77,8 +109,9 @@ export function RegisterPage() {
     const { error } = await supabase.auth.resend({
       type: 'signup',
       email,
-      options: { emailRedirectTo: window.location.origin + '/dashboard' },
+      options: { emailRedirectTo: window.location.origin + '/dashboard', ...(captcha ? { captchaToken: captcha } : {}) },
     });
+    setCaptchaReset(n => n + 1);
     if (error) {
       toast.error(t('ui.failed_to_resend_9329') + t(authErrorKey(error.message)));
     } else {
@@ -162,6 +195,20 @@ export function RegisterPage() {
               <p className="text-[#A0A0A0] text-sm mb-1">{t('reg.sent_to')}</p>
               <p className="text-white font-semibold mb-6 text-base">{email}</p>
 
+              <div className="mb-5">
+                <p className="text-sm text-[#A0A0A0] mb-3">{t('reg.code_prompt')}</p>
+                <Input
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 8))}
+                  inputMode="numeric" autoComplete="one-time-code" dir="ltr" placeholder="000000"
+                  className="bg-[#1B1F27] border-white/10 text-white text-center text-2xl tracking-[0.4em] h-14 rounded-xl"
+                />
+                <Button onClick={handleVerifyCode} disabled={verifying || code.length < 6} className="w-full mt-3 bg-[#FF6B00] hover:bg-[#E56000] text-white rounded-xl h-12 font-semibold disabled:opacity-50">
+                  {verifying ? <Loader2 className="w-5 h-5 animate-spin" /> : t('reg.code_btn')}
+                </Button>
+                <p className="text-xs text-[#A0A0A0] mt-3">{t('reg.code_or_link')}</p>
+              </div>
+
               <div className="bg-[#1B1F27] rounded-2xl border border-white/5 p-5 mb-6 text-left space-y-3">
                 {[
                   { n: '1', text: t('reg.step1') },
@@ -177,6 +224,7 @@ export function RegisterPage() {
                 ))}
               </div>
 
+              <div className="mb-3"><Turnstile onToken={setCaptcha} resetKey={captchaReset} /></div>
               <Button
                 onClick={handleResend}
                 disabled={resending}
@@ -304,6 +352,7 @@ export function RegisterPage() {
                 </>
               )}
 
+              <Turnstile onToken={setCaptcha} resetKey={captchaReset} />
               <Button
                 type="submit"
                 disabled={isLoading || (step === 2 && !agreed)}

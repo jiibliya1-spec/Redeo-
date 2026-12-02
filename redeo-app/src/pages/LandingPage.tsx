@@ -7,7 +7,8 @@ import { useStore } from '@/store/useStore';
 import { useI18n } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { CityPicker } from '@/components/CityPicker';
-import { ArrowRight, Shield, MessageCircle, CreditCard, MapPin, Leaf, Headphones, PlusCircle } from 'lucide-react';
+import { fetchAppRatingSummary, type AppRatingSummary } from '@/lib/appRatings';
+import { ArrowRight, Star, Shield, MessageCircle, CreditCard, MapPin, Leaf, Headphones, PlusCircle } from 'lucide-react';
 import { Car } from '@/components/icons/CarIcon';
 
 const FEATURES = [
@@ -77,6 +78,8 @@ export function LandingPage() {
   const [to, setTo] = useState('');
   const [date, setDate] = useState('');
   const [passengers, setPassengers] = useState(1);
+  const [ratings, setRatings] = useState<AppRatingSummary | null>(null);
+  useEffect(() => { fetchAppRatingSummary().then(setRatings); }, []);
 
   // Role detection
   const isDriver = user?.role === 'driver';
@@ -293,6 +296,38 @@ export function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* Ratings */}
+      {ratings && ratings.count > 0 && (
+        <section className="py-20 bg-[#1B1F27]">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <FadeUp>
+              <div className="text-center mb-10" dir={dir}>
+                <div className="flex items-center justify-center gap-1 mb-3">
+                  {[1, 2, 3, 4, 5].map(n => (
+                    <Star key={n} className={`w-6 h-6 ${n <= Math.round(ratings.avg) ? 'text-[#FF6B00] fill-[#FF6B00]' : 'text-white/20'}`} />
+                  ))}
+                </div>
+                <h2 className="text-3xl md:text-4xl font-bold text-white">{ratings.avg.toFixed(1)} / 5</h2>
+                <p className="text-[#A0A0A0] mt-2">{t('landing.ratings_count', { n: ratings.count })}</p>
+              </div>
+              {ratings.reviews.length > 0 && (
+                <div className="grid md:grid-cols-3 gap-4">
+                  {ratings.reviews.slice(0, 3).map((r, i) => (
+                    <div key={i} className="rounded-2xl bg-[#0F1115] border border-white/5 p-5" dir={dir}>
+                      <div className="flex gap-0.5 mb-3">
+                        {[1, 2, 3, 4, 5].map(n => <Star key={n} className={`w-4 h-4 ${n <= r.stars ? 'text-[#FF6B00] fill-[#FF6B00]' : 'text-white/20'}`} />)}
+                      </div>
+                      <p className="text-sm text-white/90 leading-relaxed">{r.comment}</p>
+                      <p className="text-xs text-[#A0A0A0] mt-3">{r.name}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </FadeUp>
+          </div>
+        </section>
+      )}
 
       {/* CTA */}
       <section className="py-20 bg-[#0F1115]">
